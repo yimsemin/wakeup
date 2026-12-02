@@ -71,8 +71,6 @@ git diff --check
 
 정적 검사에서는 빌드에 앱 셸 파일이 모두 들어 있는지 확인한다. 기준 커밋과 비교해 앱 셸 파일이나 목록이 바뀌면 `sw.js`의 `CACHE_NAME` 값도 바뀌어야 한다. `main` 푸시 범위의 커밋 제목은 봇이 만든 커밋을 제외하고 `.githooks/commit-msg`로 검사한다. [공통 기여 검사](.github/workflows/ysm-contribution.yml)는 PR 제목 형식과 PR 제목·본문 및 커밋 메시지의 AI 표식을 확인한다. `main`과 `develop`에 `ysm-contribution-policy`를 필수 검사로 등록하는 절차는 [공통 기여 검사 표준](https://github.com/yimsemin/ysm-skills/blob/main/baseline/project-standard.md#기여-검사-적용)을 따른다.
 
-[CODEOWNERS](.github/CODEOWNERS)는 GitHub Actions 워크플로와 `CODEOWNERS` 변경의 담당자를 지정한다. 쓰기 권한자가 한 명인 동안에는 유지관리자가 해당 파일의 변경을 병합 전에 직접 검토한다.
-
 HTML을 변경하면 기본 문법도 확인한다. 시작, 중지, 타이머 종료, 자동 해제, 재요청, 언어 전환 및 오프라인 흐름을 검증한다.
 
 <!-- ysm-baseline:start rev=2270854182 -->
