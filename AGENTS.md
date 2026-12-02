@@ -39,8 +39,7 @@ Wakeup은 데스크톱 브라우저에서 Screen Wake Lock으로 화면을 켜 �
 - 화면 문구의 표준 용어는 [용어집](docs/GLOSSARY.md)을 따르고, 조작 안내에는 화면에 표시되는 버튼·메뉴 이름을 인용한다. 상태 표시와 재시도는 상태 값으로, 오류는 안정적인 오류 종류로 분기한다.
 - 영어 문구에서 "wake lock" 같은 개발 용어는 표준 기능 이름을 말할 때만 쓰고, 상태·시간 표시는 "keep the screen awake" 계열로 통일한다.
 - 언어 URL 매개변수는 `lang=ko`와 `lang=en`만 허용한다.
-- 서비스명은 `Wakeup`으로 유지하고 한 줄 설명은 [`docs/PLANNING.md`](docs/PLANNING.md)를 기준으로 한다.
-- SEO 범위와 FAQ·구조화 데이터 문구 규칙은 [`docs/PLANNING.md`](docs/PLANNING.md) 3.6절이 기준이다.
+- 서비스명, 한 줄 설명, FAQ 구조화 데이터 문구는 [기획서 3.6절](docs/PLANNING.md#36-검색-기본-정보)을 따른다.
 
 ## 저장소 및 배포
 
@@ -70,7 +69,7 @@ npm run build
 git diff --check
 ```
 
-정적 검사에서는 빌드에 앱 셸 파일이 모두 들어 있는지와 기준 커밋 대비 앱 셸 변경에 캐시 이름 갱신이 있는지도 확인한다. `main` 푸시 범위의 커밋 제목은 봇이 만든 커밋을 제외하고 `.githooks/commit-msg`로 검사한다. [공통 기여 검사](.github/workflows/ysm-contribution.yml)는 PR 제목과 PR·커밋의 AI 표식을 확인한다. `main`과 `develop`에 `ysm-contribution-policy`를 필수 검사로 등록하는 절차는 [공통 기여 검사 표준](https://github.com/yimsemin/ysm-skills/blob/main/baseline/project-standard.md#기여-검사-적용)을 따른다.
+정적 검사에서는 빌드에 앱 셸 파일이 모두 들어 있는지 확인한다. 기준 커밋과 비교해 앱 셸 파일이나 목록이 바뀌면 `sw.js`의 `CACHE_NAME` 값도 바뀌어야 한다. `main` 푸시 범위의 커밋 제목은 봇이 만든 커밋을 제외하고 `.githooks/commit-msg`로 검사한다. [공통 기여 검사](.github/workflows/ysm-contribution.yml)는 PR 제목 형식과 PR 제목·본문 및 커밋 메시지의 AI 표식을 확인한다. `main`과 `develop`에 `ysm-contribution-policy`를 필수 검사로 등록하는 절차는 [공통 기여 검사 표준](https://github.com/yimsemin/ysm-skills/blob/main/baseline/project-standard.md#기여-검사-적용)을 따른다.
 
 [CODEOWNERS](.github/CODEOWNERS)는 GitHub Actions 워크플로와 `CODEOWNERS` 변경의 담당자를 지정한다. 쓰기 권한자가 한 명인 동안에는 유지관리자가 해당 파일의 변경을 병합 전에 직접 검토한다.
 
