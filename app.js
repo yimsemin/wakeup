@@ -393,9 +393,9 @@
     elements.languageButtons.forEach((button) => {
       button.setAttribute("aria-pressed", String(button.dataset.language === language));
     });
+    elements.themeToggle.textContent = copy.theme;
 
-    elements.customHours.setCustomValidity("");
-    elements.customMinutes.setCustomValidity("");
+    clearCustomTimerValidity();
     renderTimerSetting();
     renderState();
     renderClock();
@@ -411,8 +411,6 @@
   }
 
   function renderTheme() {
-    const copy = COPY[language];
-    elements.themeToggle.textContent = copy.theme;
     elements.themeToggle.setAttribute("aria-pressed", String(isDark()));
   }
 
@@ -432,6 +430,10 @@
   function setState(nextState) {
     state = nextState;
     renderState();
+  }
+
+  function canStopWakeLock() {
+    return shouldStayAwake && (state === "active" || state === "requesting");
   }
 
   function renderState() {
@@ -456,7 +458,7 @@
       state === "suspended" || state === "expired" || state === "error";
     document.title = titleShowsStatus ? copy.statusDocumentTitle.replace("{status}", title) : copy.seoTitle;
 
-    const canStop = shouldStayAwake && (state === "active" || state === "requesting");
+    const canStop = canStopWakeLock();
     elements.action.dataset.action = canStop ? "stop" : "start";
     elements.action.textContent = canStop
       ? copy.stop
@@ -767,8 +769,7 @@
   }
 
   elements.action.addEventListener("click", () => {
-    const shouldStop = shouldStayAwake && (state === "active" || state === "requesting");
-    if (shouldStop) void stopWakeLock();
+    if (canStopWakeLock()) void stopWakeLock();
     else if (shouldStayAwake) void requestWakeLock(true);
     else void startNewSession();
   });
@@ -842,11 +843,14 @@
     elements.action.click();
   });
 
+  function clearCustomTimerValidity() {
+    elements.customHours.setCustomValidity("");
+    elements.customMinutes.setCustomValidity("");
+  }
+
   elements.timerButtons.forEach((button) => {
     button.addEventListener("click", () => {
-      // 이전 입력 오류가 남아 있으면 유효한 값도 다시 적용되지 않으므로 먼저 지운다.
-      elements.customHours.setCustomValidity("");
-      elements.customMinutes.setCustomValidity("");
+      clearCustomTimerValidity();
       const value = button.dataset.duration;
       if (value === "custom") {
         elements.customForm.hidden = false;
@@ -864,8 +868,7 @@
   elements.customForm.addEventListener("submit", (event) => {
     event.preventDefault();
     const copy = COPY[language];
-    elements.customHours.setCustomValidity("");
-    elements.customMinutes.setCustomValidity("");
+    clearCustomTimerValidity();
     for (const [field, message] of [
       [elements.customHours, copy.invalidHours],
       [elements.customMinutes, copy.invalidMinutes]
@@ -889,10 +892,7 @@
   });
 
   [elements.customHours, elements.customMinutes].forEach((element) => {
-    element.addEventListener("input", () => {
-      elements.customHours.setCustomValidity("");
-      elements.customMinutes.setCustomValidity("");
-    });
+    element.addEventListener("input", clearCustomTimerValidity);
   });
 
   elements.languageButtons.forEach((button) => {
@@ -928,7 +928,6 @@
   }
 
   translatePage();
-  renderClock();
   window.setInterval(renderClock, 1000);
   if (awaitingPeerSettings) {
     // 부모 창이 응답하지 않으면 사용자가 작은 창에서 직접 시작할 수 있다.
