@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "wakeup-app-v25";
+const CACHE_NAME = "wakeup-app-v26";
 const APP_SHELL = [
   "./",
   "./index.html",

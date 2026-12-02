@@ -46,11 +46,26 @@ jobs:
             echo "비교할 기준 커밋이 없어 건너뜁니다."
             exit 0
           fi
-          shell='^(index\.html|styles\.css|app\.js|manifest\.webmanifest|favicon\.svg|icons/)'
-          changed="$(git diff --name-only "$BASE_SHA" HEAD | grep -E "$shell" || true)"
-          if [[ -n "$changed" ]] && ! git diff "$BASE_SHA" HEAD -- sw.js | grep -qE '^[+-].*CACHE_NAME'; then
-            echo "앱 셸 파일이 바뀌었지만 sw.js의 CACHE_NAME이 그대로입니다:"
-            echo "$changed"
+          previous_worker="$(git show "${BASE_SHA}:sw.js")"
+          app_shell() {
+            sed -n '/^const APP_SHELL = \[/,/^\];/s/^[[:space:]]*"\([^"]*\)".*$/\1/p'
+          }
+          previous_shell="$(app_shell <<< "$previous_worker")"
+          current_shell="$(app_shell < sw.js)"
+          shell_files=(index.html)
+          while IFS= read -r file; do
+            [[ -z "$file" || "$file" == "./" ]] || shell_files+=("$file")
+          done <<< "$current_shell"
+          changed="$(git diff --name-only "$BASE_SHA" HEAD -- "${shell_files[@]}")"
+          previous_cache="$(sed -n 's/^const CACHE_NAME = "\([^"]*\)";$/\1/p' <<< "$previous_worker")"
+          current_cache="$(sed -n 's/^const CACHE_NAME = "\([^"]*\)";$/\1/p' sw.js)"
+          if [[ -z "$previous_cache" || -z "$current_cache" ]]; then
+            echo "sw.js에서 CACHE_NAME 값을 확인하지 못했습니다."
+            exit 1
+          fi
+          if [[ "$previous_cache" == "$current_cache" && ( -n "$changed" || "$previous_shell" != "$current_shell" ) ]]; then
+            echo "앱 셸 파일 또는 목록이 바뀌었지만 sw.js의 CACHE_NAME이 그대로입니다."
+            if [[ -n "$changed" ]]; then printf '%s\n' "$changed"; fi
             exit 1
           fi
       - name: Whitespace and newline errors
@@ -66,7 +81,6 @@ jobs:
           else
             range=("$BEFORE_SHA..$AFTER_SHA")
           fi
-          # 봇(Dependabot 등)이 만든 커밋 제목은 언어 선언의 예외다.
           subjects="$(git log --no-merges --format='%an%x09%s' "${range[@]}" |
             awk -F'\t' '$1 !~ /\[bot\]$/ { sub(/^[^\t]*\t/, ""); print }')"
           [[ -n "$subjects" ]] || exit 0
